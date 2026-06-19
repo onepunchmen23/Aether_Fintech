@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AETHER Fintech - MVP Prototype</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="style.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: { primary: '#2d68ff', dark: '#020612', muted: '#8b949e' },
+                    fontFamily: { sans: ['Inter', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-dark text-white font-sans overflow-x-hidden relative w-full max-w-[100vw]">
+
+    <div class="glow-circle glow-1" aria-hidden="true"></div>
+    <div class="glow-circle glow-2" aria-hidden="true"></div>
+    <div class="dot-grid grid-1" aria-hidden="true"></div>
+    <div class="dot-grid grid-2" aria-hidden="true"></div>
+    <div class="dot-grid grid-3" aria-hidden="true"></div>
+
+    <!-- Modal de Autenticação -->
+    <div id="auth-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-[100] flex items-center justify-center hidden p-4 sm:p-6 w-full">
+        <div class="bg-[#0b1426] border border-slate-700/50 p-6 md:p-8 rounded-2xl w-full max-w-[400px] shadow-2xl backdrop-blur-md">
+            
+            <div class="flex justify-between items-center mb-8">
+                <h3 id="auth-title" class="text-xl font-bold text-white">Acessar Conta</h3>
+                <button onclick="Aether.closeAuth()" class="text-slate-400 hover:text-white text-2xl transition-colors">&times;</button>
+            </div>
+            
+            <div id="auth-tabs" class="grid grid-cols-2 w-full border-b border-slate-700/80 mb-8">
+                <button id="tab-login" onclick="Aether.switchAuthTab('login')" class="w-full text-center pb-3 border-b-2 border-primary font-bold text-white transition-all">Login</button>
+                <button id="tab-signup" onclick="Aether.switchAuthTab('signup')" class="w-full text-center pb-3 border-b-2 border-transparent text-slate-400 hover:text-white font-medium transition-all">Cadastrar</button>
+            </div>
+
+            <div id="form-login" class="flex flex-col gap-4">
+                <input id="login-email" type="email" class="w-full bg-[#040a18] border border-slate-700 rounded-lg p-3.5 outline-none focus:border-primary transition-colors text-white text-sm" placeholder="Seu E-mail" />
+                <input id="login-pass" type="password" class="w-full bg-[#040a18] border border-slate-700 rounded-lg p-3.5 outline-none focus:border-primary transition-colors text-white text-sm" placeholder="Sua Senha" />
+                <button onclick="Aether.doLogin()" class="w-full bg-primary hover:bg-blue-600 text-white font-bold py-3.5 rounded-lg transition-colors text-sm shadow-[0_4px_15px_rgba(45,104,255,0.3)] mt-2">Entrar no AETHER</button>
+            </div>
+
+            <div id="form-signup" class="flex flex-col gap-4 hidden">
+                <input id="signup-name" type="text" class="w-full bg-[#040a18] border border-slate-700 rounded-lg p-3.5 outline-none focus:border-primary transition-colors text-white text-sm" placeholder="Nome Completo" />
+                <input id="signup-email" type="email" class="w-full bg-[#040a18] border border-slate-700 rounded-lg p-3.5 outline-none focus:border-primary transition-colors text-white text-sm" placeholder="Seu E-mail" />
+                <input id="signup-pass" type="password" class="w-full bg-[#040a18] border border-slate-700 rounded-lg p-3.5 outline-none focus:border-primary transition-colors text-white text-sm" placeholder="Crie uma Senha Forte" />
+                <button onclick="Aether.doSignup()" class="w-full bg-primary hover:bg-blue-600 text-white font-bold py-3.5 rounded-lg transition-colors text-sm shadow-[0_4px_15px_rgba(45,104,255,0.3)] mt-2">Criar Minha Conta</button>
+            </div>
+            
+        </div>
+    </div>
+    <!-- Modal de Perfil -->
+    <div id="profile-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-[100] flex items-center justify-center hidden p-4 sm:p-6 w-full">
+        <div class="bg-slate-800/95 border border-slate-700 p-6 md:p-8 rounded-2xl w-full max-w-md shadow-2xl backdrop-blur-md max-h-[95vh] overflow-y-auto custom-scrollbar mx-auto relative">
+            <div class="flex justify-center items-center mb-6 relative">
+                <h3 class="text-xl md:text-2xl font-bold text-center">Meu Perfil</h3>
+                <button onclick="Aether.closeProfile()" class="text-muted hover:text-white text-3xl transition-colors absolute -right-2 -top-2">&times;</button>
+            </div>
+            
+            <div class="flex flex-col items-center gap-5 mb-8">
+                <div id="modal-avatar-preview" class="w-20 h-20 md:w-24 md:h-24 rounded-full bg-blue-600/20 border-2 border-primary flex items-center justify-center text-2xl md:text-3xl font-bold overflow-hidden bg-cover bg-center"></div>
+                <input type="file" id="profile-photo-upload" accept="image/*" onchange="Aether.handlePhotoUpload(event)" class="text-xs md:text-sm text-muted w-full text-center file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:font-semibold file:bg-primary file:text-white hover:file:bg-blue-700" />
+            </div>
+
+            <div class="flex flex-col gap-4">
+                <div class="flex flex-col gap-1">
+                    <span class="text-xs md:text-sm text-muted">Nome Completo</span>
+                    <input id="prof-name" type="text" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-3 md:p-4 outline-none focus:border-primary text-white text-sm md:text-base" />
+                </div>
+                <div class="flex flex-col gap-1">
+                    <span class="text-xs md:text-sm text-muted">E-mail</span>
+                    <input id="prof-email" type="email" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-3 md:p-4 outline-none focus:border-primary text-white text-sm md:text-base" />
+                </div>
+                <div class="flex flex-col gap-1">
+                    <span class="text-xs md:text-sm text-muted">Nova Senha (Opcional)</span>
+                    <input id="prof-pass" type="password" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-3 md:p-4 outline-none focus:border-primary text-white text-sm md:text-base" placeholder="******" />
+                </div>
+                <button onclick="Aether.saveProfileSettings()" class="w-full bg-primary hover:bg-blue-700 text-white font-semibold py-3 md:py-4 rounded-lg mt-4 transition-colors text-base md:text-lg shadow-lg shadow-blue-500/30">Salvar Alterações</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- View da Landing Page -->
+    <div id="landing-view" class="block">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <header class="flex items-center justify-between py-6" id="topo">
+                <div class="flex items-center gap-2 font-bold text-xl tracking-wider">
+                    <svg width="28" height="28" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M16 4 L6 26 M16 4 L26 26" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M4 18 C 12 12, 20 12, 30 18" stroke="#2d68ff" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+                    </svg>
+                    AETHER
+                </div>
+                
+                <nav class="hidden lg:flex gap-8" aria-label="Navegação Principal">
+                    <a href="#pessoal" class="text-muted hover:text-white transition-colors">Pessoal</a>
+                    <a href="#negocios" class="text-muted hover:text-white transition-colors">Negócios</a>
+                    <a href="#seguranca" class="text-muted hover:text-white transition-colors">Segurança</a>
+                    <a href="#ajuda" class="text-muted hover:text-white transition-colors">Ajuda</a>
+                </nav>
+
+                <div class="hidden lg:flex items-center gap-4">
+                    <button onclick="Aether.showAuth('login')" class="text-white hover:text-primary transition-colors">Acessar Conta</button>
+                    <button onclick="Aether.showAuth('signup')" class="bg-primary hover:bg-blue-700 px-5 py-2 rounded-lg font-medium transition-colors">Criar Conta</button>
+                </div>
+
+                <button onclick="Aether.showAuth('login')" class="lg:hidden bg-primary px-4 py-2 rounded font-medium text-sm">Entrar</button>
+            </header>
+
+            <main>
+                <!-- Hero Adaptável (Colunas no Desktop, Empilhado no Tablet/Mobile) -->
+                <section id="pessoal" class="flex flex-col lg:flex-row items-center justify-between py-12 lg:py-24 gap-12" aria-labelledby="hero-title">
+                    
+                    <div class="w-full lg:w-1/2 flex flex-col gap-6 text-center lg:text-left items-center lg:items-start">
+                        <h1 id="hero-title" class="text-4xl md:text-5xl xl:text-6xl font-extrabold leading-tight text-white">FINANÇAS,<br>REINVENTADAS.</h1>
+                        <p class="text-muted text-lg md:text-xl max-w-2xl lg:max-w-none">Seguro. Transparente. Sem esforço.<br>Controle sua vida financeira com total confiança em nossa plataforma centralizada.</p>
+                        <div class="flex flex-col sm:flex-row gap-4 w-full sm:w-auto mt-4">
+                            <button onclick="Aether.showAuth('login')" class="bg-primary hover:bg-blue-700 px-8 py-4 rounded-lg font-semibold text-lg transition-colors w-full sm:w-auto shadow-lg shadow-blue-500/30">Acessar Plataforma</button>
+                        </div>
+                    </div>
+                    
+                    <div class="w-full lg:w-1/2 flex justify-center hero-visuals" aria-hidden="true">
+                        <div class="credit-card mx-auto">
+                            <div class="card-logo">
+                                <svg width="20" height="20" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M16 4 L6 26 M16 4 L26 26" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <path d="M4 18 C 12 12, 20 12, 30 18" stroke="#8cb0ff" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+                                </svg>
+                                AETHER
+                            </div>
+                            <div class="card-chip"></div>
+                            <div class="card-circles">
+                                <div class="circle"></div><div class="circle"></div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Grid Dinâmico: 1 Col Mobile -> 2 Cols Tablet -> 3 Cols Desktop -->
+                <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 py-16" aria-label="Nossos Recursos">
+                    <article id="negocios" class="bg-slate-800/40 border border-slate-700/50 p-8 rounded-2xl hover:-translate-y-1 transition-transform flex flex-col items-center md:items-start text-center md:text-left">
+                        <div class="bg-primary/20 text-primary w-14 h-14 rounded-xl flex items-center justify-center mb-5">
+                            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                        </div>
+                        <h3 class="font-bold text-xl mb-3">PAGAMENTOS INSTANTÂNEOS</h3>
+                        <p class="text-base text-muted leading-relaxed">
+                            Ideal para <strong class="text-white">Negócios e Autônomos</strong>. O Aether processa PIX e transferências em tempo real, refletindo no seu dashboard no exato milissegundo.
+                        </p>
+                    </article>
+
+                    <article id="seguranca" class="bg-slate-800/40 border border-slate-700/50 p-8 rounded-2xl hover:-translate-y-1 transition-transform flex flex-col items-center md:items-start text-center md:text-left">
+                        <div class="bg-primary/20 text-primary w-14 h-14 rounded-xl flex items-center justify-center mb-5">
+                            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+                        </div>
+                        <h3 class="font-bold text-xl mb-3">SEGURANÇA AVANÇADA</h3>
+                        <p class="text-base text-muted leading-relaxed">
+                            Sua <strong class="text-white">Segurança</strong> é prioridade. Todos os dados são criptografados (AES-256). O Aether não armazena senhas bancárias nativas.
+                        </p>
+                    </article>
+
+                    <article class="bg-slate-800/40 border border-slate-700/50 p-8 rounded-2xl hover:-translate-y-1 transition-transform flex flex-col items-center md:items-start text-center md:text-left md:col-span-2 lg:col-span-1">
+                        <div class="bg-primary/20 text-primary w-14 h-14 rounded-xl flex items-center justify-center mb-5">
+                            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"></path></svg>
+                        </div>
+                        <h3 class="font-bold text-xl mb-3">DADOS INTELIGENTES</h3>
+                        <p class="text-base text-muted leading-relaxed">
+                            Nossa IA categoriza despesas automaticamente. Entregamos relatórios preditivos para organizar sua vida sem planilhas complexas.
+                        </p>
+                    </article>
+                </section>
+            </main>
+        </div>
+        
+        <footer id="ajuda" class="border-t border-slate-800 mt-12 py-8">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-4 text-sm text-muted text-center md:text-left">
+                <p>© 2024 AETHER Fintech - MVP. Todos os direitos reservados.</p>
+                <nav class="flex gap-6 justify-center" aria-label="Links do Rodapé">
+                    <a href="#topo" class="hover:text-white transition-colors">Voltar ao Topo</a>
+                    <a href="mailto:suporte@aether.com" class="hover:text-white transition-colors">Central de Ajuda</a>
+                </nav>
+            </div>
+        </footer>
+    </div>
+
+    <!-- View Interna da Aplicação (Dashboard) -->
+    <div id="app-view" class="hidden h-[100dvh] bg-dark flex-col w-full relative">
+        
+        <header class="bg-slate-900 border-b border-slate-800 p-4 flex justify-between items-center shrink-0 z-10 w-full relative">
+            <div class="flex items-center gap-4">
+                <button onclick="Aether.logout()" class="text-muted hover:text-white flex items-center gap-2 text-sm md:text-base">&larr; Sair</button>
+                <span class="font-bold tracking-widest text-primary border-l border-slate-700 pl-4 hidden sm:block">AETHER</span>
+            </div>
+            
+            <div class="flex items-center gap-3 cursor-pointer hover:bg-slate-800 p-2 rounded-lg transition-colors" onclick="Aether.openProfile()" title="Editar Meu Perfil">
+                <span class="text-sm font-medium truncate max-w-[100px] sm:max-w-[200px]" id="header-user-name">Usuário</span>
+                <div class="w-10 h-10 rounded-full bg-slate-700 border border-slate-600 flex items-center justify-center font-bold bg-cover bg-center shrink-0" id="header-user-avatar">?</div>
+            </div>
+        </header>
+
+        <div class="flex flex-col md:flex-row flex-1 relative w-full h-[calc(100dvh-73px)] overflow-hidden">
+            
+            <!-- Menu Lateral (Desktop/Tablet) ou Inferior (Mobile) -->
+            <aside id="ae-side" class="w-full md:w-[80px] bg-slate-900/95 backdrop-blur-md border-t md:border-t-0 md:border-r border-slate-800 flex flex-row md:flex-col items-center justify-around md:justify-start pt-2 md:pt-6 pb-2 md:pb-0 z-30 absolute bottom-0 left-0 md:relative md:h-full transition-all shrink-0"></aside>
+            
+            <!-- Painel Central - Ajustado para alinhar bem em Telas Gigantes -->
+            <main id="ae-main" class="flex-1 w-full h-full overflow-y-auto overflow-x-hidden custom-scrollbar bg-[#07090F]"></main>
+        </div>
+    </div>
+
+    <script src="app.js" defer></script>
+</body>
+</html>

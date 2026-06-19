@@ -1,0 +1,232 @@
+/* =========================================
+   AETHER FINTECH - STYLES & RESPONSIVENESS
+   ========================================= */
+
+/* PREVENÇÃO GLOBAL DE ESTOURO DE LARGURA */
+body, html {
+    overflow-x: hidden !important;
+    width: 100% !important;
+    max-width: 100vw !important;
+}
+
+/* 1. EFEITOS DE FUNDO */
+.glow-circle { position: absolute; border-radius: 50%; filter: blur(120px); z-index: -1; pointer-events: none; }
+.glow-1 { width: 400px; height: 400px; background: rgba(45, 104, 255, 0.15); top: 50px; right: 15%; }
+.glow-2 { width: 500px; height: 500px; background: rgba(45, 104, 255, 0.12); bottom: 5%; left: -5%; }
+.dot-grid { position: absolute; width: 120px; height: 120px; background-image: radial-gradient(rgba(255, 255, 255, 0.15) 1.5px, transparent 1.5px); background-size: 20px 20px; z-index: -1; pointer-events: none; }
+.grid-1 { top: 20%; left: 8%; }
+.grid-2 { top: 18%; right: 40%; width: 100px; height: 80px; }
+.grid-3 { bottom: 35%; right: 10%; }
+
+/* 2. CARTÃO 3D BASE */
+.hero-visuals { 
+    perspective: 1000px; 
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.credit-card {
+    width: 100%; 
+    max-width: 420px; 
+    aspect-ratio: 1.586; 
+    height: auto; 
+    background: linear-gradient(135deg, rgba(20, 24, 40, 0.9) 0%, rgba(10, 12, 20, 1) 100%);
+    border: 1.5px solid rgba(140, 176, 255, 0.6); 
+    border-radius: 20px; 
+    padding: 8%; 
+    display: flex; 
+    flex-direction: column; 
+    justify-content: space-between; 
+    position: relative; 
+    overflow: hidden;
+    
+    /* ANIMAÇÃO ATIVADA PARA TODAS AS TELAS (Monitores, Tablets e Celulares) */
+    animation: autoHoverCard 7s infinite ease-in-out;
+}
+
+.credit-card::after {
+    content: ''; 
+    position: absolute; 
+    top: 0; 
+    bottom: 0; 
+    width: 50%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent);
+    transform: skewX(-20deg); 
+    
+    /* BRILHO ATIVADO PARA TODAS AS TELAS */
+    animation: autoHoverShine 7s infinite ease-in-out;
+}
+
+.credit-card:hover, .credit-card:hover::after {
+    animation-play-state: paused;
+}
+.credit-card:hover::after { left: 150%; }
+
+.card-logo { font-size: clamp(0.9rem, 4vw, 1.2rem); font-weight: 700; color: #ffffff; display: flex; align-items: center; gap: 0.5rem; }
+.card-logo svg { width: clamp(16px, 5vw, 24px); height: auto; }
+.card-chip { width: clamp(35px, 10vw, 45px); height: clamp(25px, 8vw, 35px); background: linear-gradient(135deg, #cbd5e1, #64748b); border-radius: 6px; margin-top: auto; margin-bottom: auto; }
+.card-circles { align-self: flex-end; display: flex; }
+.circle { width: clamp(30px, 8vw, 40px); height: clamp(30px, 8vw, 40px); border-radius: 50%; background: rgba(255,255,255,0.15); }
+.circle:nth-child(2) { background: rgba(255,255,255,0.3); margin-left: -50%; }
+
+/* SCROLLBAR CUSTOMIZADA */
+.custom-scrollbar::-webkit-scrollbar { width: 5px; }
+.custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+.custom-scrollbar::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+
+/* ========================================================
+   REGRAS DE RESPONSIVIDADE ESTRITA (Sobrescrevendo o JS)
+   ======================================================== */
+
+/* MENU LATERAL / INFERIOR BASE */
+#ae-side > div {
+    margin: 0 !important;
+    padding: 10px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex: 1; 
+}
+
+
+/* 🟢 MONITORES GRANDES E ULTRAWIDE (A partir de 1025px) */
+@media (min-width: 1025px) {
+    #ae-side > div {
+        flex: none; width: 100%; margin-bottom: 15px !important;
+    }
+    
+    /* Centraliza o painel principal na tela logada se o monitor for muito largo */
+    #ae-main > div {
+        max-width: 1200px !important;
+        margin: 0 auto !important;
+    }
+}
+
+
+/* 🟡 TABLETS / IPADS (768px até 1024px) */
+@media (min-width: 768px) and (max-width: 1024px) {
+    #ae-side > div {
+        flex: none; width: 100%; margin-bottom: 15px !important;
+    }
+
+    /* Removemos o transform daqui, a animação global fará o trabalho */
+    .credit-card { 
+        width: 90% !important;
+        margin: 0 auto !important;
+    }
+
+    .responsive-grid {
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)) !important;
+        gap: 16px !important;
+    }
+}
+
+/* 🔴 CELULARES (Até 767px) */
+/* 🔴 CELULARES (Até 767px) */
+@media (max-width: 767px) {
+    .dot-grid { display: none !important; }
+    
+    .responsive-grid {
+        grid-template-columns: 1fr !important;
+        gap: 12px !important;
+    }
+
+    #ae-main > div {
+        padding: 16px !important;
+    }
+
+    /* Cartão ajustado apenas em tamanho, a rotação vem da animação */
+    .credit-card { 
+        width: 90% !important;
+        max-width: 340px !important;
+        margin: 0 auto !important;
+    }
+    
+    .hero-visuals {
+        padding: 15px 0;
+    }
+
+    #ae-side {
+        padding-bottom: env(safe-area-inset-bottom, 15px) !important;
+        box-shadow: 0 -5px 25px rgba(0,0,0,0.6) !important;
+    }
+    
+    #ae-main {
+        padding-bottom: 90px !important; 
+    }
+}
+
+/* =========================================
+   ANIMAÇÕES EXCLUSIVAS MOBILE (LOOP)
+   ========================================= */
+
+   @keyframes autoHoverCard {
+    /* 0% (Início): Posição de repouso idêntica ao original do Desktop */
+    0% {
+        transform: rotateX(20deg) rotateY(-15deg) rotateZ(10deg);
+        box-shadow: 0px 0px 15px rgba(140, 176, 255, 0.5), -10px 10px 30px rgba(45, 104, 255, 0.3), inset 0 0 20px rgba(45, 104, 255, 0.5), -30px 40px 50px rgba(0, 0, 0, 0.6);
+    }
+    
+    /* 15% (~1 segundo): Exatamente o mesmo efeito de Hover original do Desktop */
+    15% {
+        transform: rotateX(10deg) rotateY(-5deg) rotateZ(2deg) scale(1.02);
+        box-shadow: 0px 0px 25px rgba(140, 176, 255, 0.8), -15px 15px 40px rgba(45, 104, 255, 0.5), inset 0 0 30px rgba(45, 104, 255, 0.7), -40px 50px 70px rgba(0, 0, 0, 0.7);
+    }
+    
+    /* 30% a 100% (~2s até 7s): Volta ao repouso original e pausa os 5 segundos */
+    30%, 100% {
+        transform: rotateX(20deg) rotateY(-15deg) rotateZ(10deg);
+        box-shadow: 0px 0px 15px rgba(140, 176, 255, 0.5), -10px 10px 30px rgba(45, 104, 255, 0.3), inset 0 0 20px rgba(45, 104, 255, 0.5), -30px 40px 50px rgba(0, 0, 0, 0.6);
+    }
+}
+
+@keyframes autoHoverShine {
+    /* O brilho acompanha a nova temporização perfeitamente */
+    0%, 5% { left: -150%; }
+    25%, 100% { left: 150%; }
+}
+
+/* =========================================
+   BOTÃO COM BORDA TRANSPARENTE E SUTIL
+   ========================================= */
+
+   .btn-exact-transparent-border {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: transparent; /* Interior permanece transparente */
+    color: #F1F5F9; /* Texto claro e sutil (idêntico à foto) */
+    font-weight: 500;
+    border-radius: 9999px; /* Pill-shaped (idêntico à foto) */
+    padding: 10px 20px; /* Padding mais compacto e justo (idêntico à foto) */
+    text-align: center;
+    text-decoration: none;
+    
+    /* A LINHA FÍSICA SUTIL (Semi-transparente) */
+    border: 1px solid rgba(255, 255, 255, 0.08); /* Muito fina e sutil */
+    
+    /* A MÁGICA DO "SUNKEN WELL" NO VIDRO ESCURO: */
+    box-shadow: 
+        /* 1. Sombra Interna (Luz Superior): Cria a sensação de profundidade e concavidade */
+        inset 0 1.5px 2px rgba(255, 255, 255, 0.05),
+        /* 2. Sombra Externa (Luz Difusa): Define o "poço" onde o botão está encaixado no fundo escuro */
+        0 0 1px 1px rgba(255, 255, 255, 0.03),
+        /* 3. Sombra Interna (Luz Inferior): Sutil highlight na base */
+        inset 0 -1.5px 2px rgba(255, 255, 255, 0.03);
+    
+    /* Suaviza as transições */
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+/* Efeito Hover (Interativo): Acentua o efeito sutilmente */
+.btn-exact-transparent-border:hover {
+    transform: translateY(-1.5px);
+    background-color: rgba(255, 255, 255, 0.02); /* Muito sutil hover bg */
+    box-shadow: 
+        inset 0 1.5px 2px rgba(255, 255, 255, 0.08),
+        0 0 6px 2px rgba(255, 255, 255, 0.06),
+        inset 0 -1.5px 2px rgba(255, 255, 255, 0.05);
+}
